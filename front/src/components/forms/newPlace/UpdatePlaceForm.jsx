@@ -17,7 +17,18 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   const images = place.images.map((image) => image.image_url);
 
   const joinedImages = () => {
-    return [...images, ...(files || [])];
+    return [
+      ...images.map((image, index) => ({
+        type: "existing",
+        image,
+        originalIndex: index,
+      })),
+      ...(files?.map((file, index) => ({
+        type: "new",
+        image: file,
+        originalIndex: index,
+      })) || []),
+    ];
   };
 
   const [imageStates, setImageStates] = useState([]);
@@ -46,7 +57,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   const offset = currentPage * pageSize;
   const paginatedItems = imageStates?.slice(offset, offset + pageSize);
 
-  console.log(imageStates);
+  // console.log(imageStates);
 
   // get all cities directly from db
   const fetchCities = async () => {
@@ -190,18 +201,14 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
           />
           {imageStates?.length > 0 ? (
             <div className="flex flex-wrap bg-sky-600 p-5 rounded-[15px] gap-2">
-              {paginatedItems.map((image, index) => (
+              {paginatedItems.map((item, index) => (
                 <figure className="p-5 2xl:w-full md:w-[400px] relative">
                   <img
-                    key={
-                      typeof image === "string"
-                        ? `${image}-${index}`
-                        : `${image.name}-${index}`
-                    }
+                    key={`${item.type}-${item.originalIndex}`}
                     src={
-                      typeof image === "string"
-                        ? `${API_URL}/${image}`
-                        : URL.createObjectURL(image)
+                      item.type === "existing"
+                        ? `${API_URL}/${item.image}`
+                        : URL.createObjectURL(item.image)
                     }
                     alt={`${images}`}
                     className="border rounded-[20px] border-white"
@@ -238,9 +245,15 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setImageStates((prevFiles) =>
-                        prevFiles.filter((_, i) => i !== index),
-                      );
+                      if (item.type === "existing") {
+                        setImageStates((prev) =>
+                          prev.filter((_, i) => i !== item.originalIndex),
+                        );
+                      } else {
+                        setFiles((prev) =>
+                          prev.filter((_, i) => i !== item.originalIndex),
+                        );
+                      }
                     }}
                     className="size-[2vh] absolute top-[13%] left-[84%] cursor-pointer"
                   >
