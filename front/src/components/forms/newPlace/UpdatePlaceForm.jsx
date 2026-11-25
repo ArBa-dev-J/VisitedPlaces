@@ -20,6 +20,8 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     return [...images, ...(files || [])];
   };
 
+  const [imageStates, setImageStates] = useState([]);
+
   // for image pagination
   const [currentPage, setCurrentPage] = useState(0);
 
@@ -28,6 +30,10 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   const handleChange = (event) => {
     setFiles(Array.from(event.target.files));
   };
+
+  useEffect(() => {
+    setImageStates(joinedImages());
+  }, [files]);
 
   //logic for pagination
 
@@ -38,8 +44,8 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   const pageSize = 1;
 
   const offset = currentPage * pageSize;
-  const paginatedItems = joinedImages()?.slice(offset, offset + pageSize);
-  console.log(paginatedItems);
+  const paginatedItems = imageStates?.slice(offset, offset + pageSize);
+  // console.log(paginatedItems);
 
   // console.log(joinedImages());
 
