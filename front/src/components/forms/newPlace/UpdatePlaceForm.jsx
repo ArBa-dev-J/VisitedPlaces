@@ -45,9 +45,8 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
 
   const offset = currentPage * pageSize;
   const paginatedItems = imageStates?.slice(offset, offset + pageSize);
-  // console.log(paginatedItems);
 
-  // console.log(joinedImages());
+  console.log(imageStates);
 
   // get all cities directly from db
   const fetchCities = async () => {
@@ -189,7 +188,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
             onChange={handleChange}
             className="text-center border rounded-[15px] bg-sky-600 p-2"
           />
-          {images?.length > 0 ? (
+          {imageStates?.length > 0 ? (
             <div className="flex flex-wrap bg-sky-600 p-5 rounded-[15px] gap-2">
               {paginatedItems.map((image, index) => (
                 <figure className="p-5 2xl:w-full md:w-[400px] relative">
@@ -214,11 +213,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
                       nextLabel={"Next"}
                       breakLabel={"..."}
                       breakClassName={"break-me"}
-                      pageCount={Math.ceil(
-                        files?.length
-                          ? files.length + images.length / pageSize
-                          : images.length / pageSize,
-                      )}
+                      pageCount={Math.ceil(imageStates.length / pageSize)}
                       marginPagesDisplayed={5}
                       pageRangeDisplayed={2}
                       onPageChange={handlePageChange}
@@ -243,7 +238,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setFiles((prevFiles) =>
+                      setImageStates((prevFiles) =>
                         prevFiles.filter((_, i) => i !== index),
                       );
                     }}
