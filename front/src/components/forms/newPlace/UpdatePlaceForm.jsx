@@ -52,12 +52,22 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     setCurrentPage(selected);
   };
 
+  useEffect(() => {
+    if (imageStates.length === joinedImages().length) {
+      setCurrentPage(0);
+    }
+
+    if (imageStates.length !== joinedImages().length) {
+      setCurrentPage(imageStates.length - 1);
+    }
+  }, [imageStates.length]);
+
   const pageSize = 1;
 
   const offset = currentPage * pageSize;
   const paginatedItems = imageStates?.slice(offset, offset + pageSize);
 
-  // console.log(imageStates);
+  console.log(imageStates);
 
   // get all cities directly from db
   const fetchCities = async () => {
