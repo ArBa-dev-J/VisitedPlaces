@@ -7,6 +7,8 @@ import x from "../../../assets/x.png";
 
 function NewCityFormInput() {
   const [files, setFiles] = useState([]);
+  const [imageStates, setImageStates] = useState([]);
+  const [currentImageIndex, setCurrentImageIndex] = useState();
   const [serverDataError, setServerDataError] = useState([]);
   const [serverError, setServerError] = useState("");
   const [fetchError, setFetchError] = useState(null);
@@ -20,6 +22,14 @@ function NewCityFormInput() {
     setFiles(Array.from(event.target.files));
   };
 
+  const imagesWithIndexes = () => {
+    return [
+      ...files.map((image, index) => ({
+        image,
+        originalIndex: index,
+      })),
+    ];
+  };
   // get all cities directly from db
   const fetchCities = async () => {
     try {
@@ -37,6 +47,10 @@ function NewCityFormInput() {
   }, []);
   //----------------------------------------------------
 
+  useEffect(() => {
+    setImageStates(imagesWithIndexes());
+  }, [files]);
+
   // for image pagination
   const [currentPage, setCurrentPage] = useState(0);
 
@@ -46,10 +60,20 @@ function NewCityFormInput() {
     setCurrentPage(selected);
   };
 
+  const lastIndex = Math.max(
+    ...imagesWithIndexes().map((item) => item.originalIndex),
+  );
+
+  useEffect(() => {
+    if (lastIndex === currentImageIndex) {
+      setCurrentPage(imageStates.length - 1);
+    } else setCurrentPage(0);
+  }, [imageStates.length]);
+
   const pageSize = 1;
 
   const offset = currentPage * pageSize;
-  const paginatedItems = files?.slice(offset, offset + pageSize);
+  const paginatedItems = imageStates.slice(offset, offset + pageSize);
 
   const {
     register,
@@ -147,13 +171,16 @@ function NewCityFormInput() {
           onChange={handleChange}
           className="text-center border rounded-[15px] bg-sky-600 p-2"
         />
-        {files?.length > 0 ? (
+        {imageStates?.length > 0 ? (
           <div className="flex flex-wrap bg-sky-600 p-5 rounded-[15px] gap-2">
             {paginatedItems.map((file, index) => (
-              <figure className="p-5 2xl:w-full md:w-[400px] relative">
+              <figure
+                key={index}
+                className="p-5 2xl:w-full md:w-[400px] relative"
+              >
                 <img
-                  key={`${file.name}-${index}`}
-                  src={URL.createObjectURL(file)}
+                  key={`${file.originalIndex}`}
+                  src={URL.createObjectURL(file.image)}
                   alt={file.name}
                   className="border rounded-[20px] border-white"
                 />
@@ -164,7 +191,7 @@ function NewCityFormInput() {
                     nextLabel={"Next"}
                     breakLabel={"..."}
                     breakClassName={"break-me"}
-                    pageCount={Math.ceil(files.length / pageSize)}
+                    pageCount={Math.ceil(imageStates.length / pageSize)}
                     marginPagesDisplayed={5}
                     pageRangeDisplayed={2}
                     onPageChange={handlePageChange}
@@ -189,8 +216,11 @@ function NewCityFormInput() {
                 <button
                   type="button"
                   onClick={() => {
-                    setFiles((prevFiles) =>
-                      prevFiles.filter((_, i) => i !== index),
+                    setCurrentImageIndex(file.originalIndex);
+                    setImageStates((prevFiles) =>
+                      prevFiles.filter(
+                        (image) => image.originalIndex !== file.originalIndex,
+                      ),
                     );
                   }}
                   className="size-[2vh] absolute top-[13%] left-[84%] cursor-pointer"

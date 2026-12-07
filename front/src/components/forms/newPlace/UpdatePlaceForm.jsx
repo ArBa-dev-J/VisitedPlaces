@@ -61,12 +61,12 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     }
 
     if (lastIndex === currentIndex) {
-      setCurrentPage(0);
+      setCurrentPage(imageStates.length - 1);
     }else setCurrentPage(0);
   }, [imageStates.length]);
 
   const pageSize = 1;
-console.log(imageStates);
+
 
   const offset = currentPage * pageSize;
   const paginatedItems = imageStates?.slice(offset, offset + pageSize);
