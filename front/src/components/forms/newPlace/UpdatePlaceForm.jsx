@@ -61,16 +61,17 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     }
 
     if (lastIndex === currentIndex) {
-      setCurrentPage(imageStates.length - 1);
+      setCurrentPage(0);
     }else setCurrentPage(0);
   }, [imageStates.length]);
 
   const pageSize = 1;
+console.log(imageStates);
 
   const offset = currentPage * pageSize;
   const paginatedItems = imageStates?.slice(offset, offset + pageSize);
 
-  // console.log(imageStates);
+  
 
   // get all cities directly from db
   const fetchCities = async () => {
@@ -261,7 +262,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
                       if (item.type === "existing") {
                         setCurrentIndex(item.originalIndex);
                         setImageStates((prev) =>
-                          prev.filter((_, i) => i !== item.originalIndex),
+                          prev.filter((image) => image.originalIndex !== item.originalIndex),
                         );
                       } else {
                         setFiles((prev) =>
