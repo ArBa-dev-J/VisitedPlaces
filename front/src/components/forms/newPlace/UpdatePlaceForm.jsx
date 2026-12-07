@@ -10,6 +10,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   const [serverError, setServerError] = useState("");
   const [fetchError, setFetchError] = useState(null);
   const [files, setFiles] = useState();
+  const [currentIndex, setCurrentIndex] = useState();
 
   const [success, setSuccess] = useState(null);
   const { cities, setCities } = useContext(CityContext);
@@ -48,6 +49,8 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
 
   //logic for pagination
 
+  const lastIndex = Math.max(...joinedImages().map(item => item.originalIndex));
+
   const handlePageChange = ({ selected }) => {
     setCurrentPage(selected);
   };
@@ -57,9 +60,9 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
       setCurrentPage(0);
     }
 
-    if (imageStates.length !== joinedImages().length) {
+    if (lastIndex === currentIndex) {
       setCurrentPage(imageStates.length - 1);
-    }
+    }else setCurrentPage(0);
   }, [imageStates.length]);
 
   const pageSize = 1;
@@ -67,7 +70,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   const offset = currentPage * pageSize;
   const paginatedItems = imageStates?.slice(offset, offset + pageSize);
 
-  console.log(imageStates);
+  // console.log(imageStates);
 
   // get all cities directly from db
   const fetchCities = async () => {
@@ -211,8 +214,8 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
           />
           {imageStates?.length > 0 ? (
             <div className="flex flex-wrap bg-sky-600 p-5 rounded-[15px] gap-2">
-              {paginatedItems.map((item, index) => (
-                <figure className="p-5 2xl:w-full md:w-[400px] relative">
+              {paginatedItems.map((item, index) => (   
+                <figure key={index} className="p-5 2xl:w-full md:w-[400px] relative">
                   <img
                     key={`${item.type}-${item.originalIndex}`}
                     src={
@@ -256,6 +259,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
                     type="button"
                     onClick={() => {
                       if (item.type === "existing") {
+                        setCurrentIndex(item.originalIndex);
                         setImageStates((prev) =>
                           prev.filter((_, i) => i !== item.originalIndex),
                         );
