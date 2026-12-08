@@ -32,6 +32,9 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     ];
   };
 
+console.log(place);
+
+
   const [imageStates, setImageStates] = useState([]);
 
   // for image pagination
@@ -114,8 +117,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   // console.log(`${API_URL}/${place.image_url}`);
 
   const onSubmit = async (data) => {
-    // console.log(data);
-
+  
     const formData = new FormData();
 
     formData.append("name", data.name);
@@ -127,10 +129,10 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     formData.append("city_id", Number(data.city_id));
 
     // File input returns a FileList
-    files.forEach((file) => {
+    imageStates.forEach((file) => {
       formData.append("image", file);
     });
-
+    
     // try {
     //   setSuccess(null);
     //   setServerDataError([]);
