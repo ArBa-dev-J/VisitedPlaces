@@ -23,12 +23,12 @@ function NewCityFormInput() {
   };
 
   const imagesWithIndexes = () => {
-    return [
+    return files? [
       ...files.map((image, index) => ({
         image,
         originalIndex: index,
       })),
-    ];
+    ] : [];
   };
   // get all cities directly from db
   const fetchCities = async () => {
@@ -74,6 +74,7 @@ function NewCityFormInput() {
 
   const offset = currentPage * pageSize;
   const paginatedItems = imageStates.slice(offset, offset + pageSize);
+  // console.log(files);
 
   const {
     register,
@@ -94,9 +95,8 @@ function NewCityFormInput() {
     formData.append("city_id", Number(data.city_id));
 
     // File input returns a FileList
-    files.forEach((file) => {
-      formData.append("image", file);
-    });
+    imageStates.map((file) => formData.append("image", file.image));
+
 
     try {
       setSuccess(null);

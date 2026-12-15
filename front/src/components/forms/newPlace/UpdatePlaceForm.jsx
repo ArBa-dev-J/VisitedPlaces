@@ -114,8 +114,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   // console.log(`${API_URL}/${place.image_url}`);
 
   const onSubmit = async (data) => {
-    // console.log(data);
-
+  
     const formData = new FormData();
 
     formData.append("name", data.name);
@@ -127,27 +126,25 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     formData.append("city_id", Number(data.city_id));
 
     // File input returns a FileList
-    files.forEach((file) => {
-      formData.append("image", file);
-    });
+     imageStates.map((file) => formData.append("image", file.image));
+    
+    try {
+      setSuccess(null);
+      setServerDataError([]);
+      setServerError("");
+      const response = await axios.patch(
+        `${API_URL}/places/updatePlace/${place.id}`,
+        formData,
+      );
 
-    // try {
-    //   setSuccess(null);
-    //   setServerDataError([]);
-    //   setServerError("");
-    //   const response = await axios.patch(
-    //     `${API_URL}/places/updatePlace/${place.id}`,
-    //     formData,
-    //   );
-
-    //   setServerError(null);
-    //   fetchAllPlaces();
-    //   if (response) reset();
-    //   setSuccess(`${data.name} was successfully uploaded`);
-    // } catch (error) {
-    //   setServerDataError(error?.response?.data?.error);
-    //   setServerError(error?.response?.data?.message);
-    // }
+      setServerError(null);
+      fetchAllPlaces();
+      if (response) reset();
+      setSuccess(`${data.name} was successfully uploaded`);
+    } catch (error) {
+      setServerDataError(error?.response?.data?.error);
+      setServerError(error?.response?.data?.message);
+    }
   };
 
   // filter data errors by specific fields
