@@ -48,7 +48,7 @@ placesRoutes.patch(
   placeVal,
   validate,
   capitalLetter,
-  // updatePlacesDataC,
+  updatePlacesDataC,
 );
 
 export default placesRoutes;

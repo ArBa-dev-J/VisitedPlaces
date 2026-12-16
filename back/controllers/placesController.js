@@ -22,9 +22,6 @@ export const newVisitedPlaceC = async (req, res, next) => {
 
     delete newPlaceData.name;
 
-    console.log(req.files);
-    
-
     const newPlace = {
       ...newPlaceData,
       name: req.capitalizedName,

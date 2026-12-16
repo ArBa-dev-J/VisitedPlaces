@@ -13,27 +13,43 @@ const imageHashing = async (req, res, next) => {
 
     // existing encoded images
 
-    const existingEncodedImgNames = req?.existingEncodedImagenames ;
+    const existingEncodedImgNames = (req?.existingEncodedImagenames || []).flat(
+      Infinity,
+    );
+
     const existingEncodedImgNamesLength = existingEncodedImgNames?.length;
+    // console.log(existingEncodedImgNames);
 
     // combining logic
 
     const combinedOrNot = () => {
-      if(objLength > 0 && existingEncodedImgNamesLength > 0){
-         return objLength + existingEncodedImgNamesLength;
-      } else if(existingEncodedImgNamesLength > 0){
-        return existingEncodedImgNamesLength;
-      } else if(objLength > 0){
-        return objLength
+      if (objLength > 0 && existingEncodedImgNamesLength > 0) {
+        return {
+          length: objLength + existingEncodedImgNamesLength,
+          filePath: req.files
+            .map((file) => file.path)
+            .concat(existingEncodedImgNames),
+        };
+      } else if (existingEncodedImgNamesLength > 0) {
+        return {
+          length: existingEncodedImgNamesLength,
+          filePath: existingEncodedImgNames,
+        };
+      } else if (objLength > 0) {
+        return {
+          length: objLength,
+          filePath: req.files.map((file) => file.path),
+        };
       } else return 0;
     };
 
-    if (combinedOrNot() > 0) {
-      
+    console.log(existingEncodedImgNames);
+
+    if (combinedOrNot().length > 0) {
       // read each file obj seperatly
-      for (let i = 0; i < combinedOrNot(); i++) {
-        files.push(await fs.readFile(req.files[i].path));
-        fileNames.push(req.files[i].path);
+      for (let i = 0; i < combinedOrNot().length; i++) {
+        files.push(await fs.readFile(combinedOrNot().filePath[i]));
+        fileNames.push(combinedOrNot().filePath[i]);
       }
     }
 
