@@ -13,6 +13,7 @@ import {
   deleteSpecificPlaceC,
   updatePlacesDataC,
 } from "../controllers/placesController.js";
+import existingEncodedImgNames from "../middlewares/existingEncodedImgNames.js";
 
 const placesRoutes = express.Router();
 
@@ -42,6 +43,7 @@ placesRoutes.patch(
   upload.array("image"),
   fileFilterError,
   fileSize,
+  existingEncodedImgNames,
   imageHashing,
   placeVal,
   validate,
