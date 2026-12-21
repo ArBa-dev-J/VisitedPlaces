@@ -32,6 +32,9 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
     ];
   };
 
+console.log(place);
+
+
   const [imageStates, setImageStates] = useState([]);
 
   // for image pagination
@@ -114,7 +117,7 @@ function UpdatePlaceForm({ toShowUpdateForm, place, fetchAllPlaces }) {
   // console.log(`${API_URL}/${place.image_url}`);
 
   const onSubmit = async (data) => {
-  
+
     const formData = new FormData();
 
     formData.append("name", data.name);
