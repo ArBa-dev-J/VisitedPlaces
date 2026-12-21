@@ -13,6 +13,7 @@ import {
   deleteImagesM,
 } from "../models/placesModel.js";
 import getImagesFromPlaces from "../utils/getImagesFromplace.js";
+import { log } from "console";
 
 // post a new visited place
 
@@ -202,6 +203,8 @@ export const updatePlacesDataC = async (req, res, next) => {
 
     delete newPlaceData.name;
 
+    delete newPlaceData.image;
+
     const newPlace = {
       ...newPlaceData,
       name: req.capitalizedName,
@@ -217,9 +220,9 @@ export const updatePlacesDataC = async (req, res, next) => {
       !newPlace.is_free ||
       !newPlace.city_id
     )
-      if (req.files.length > 0) {
-        for (let i = 0; i < req.files.length; i++) {
-          fs.unlink(req.files[i].path, (err) => {
+      if (newPlace.filename.length > 0) {
+        for (let i = 0; i < newPlace.filename.length; i++) {
+          fs.unlink(newPlace.filename[i], (err) => {
             if (err) console.error(err);
           });
         }
@@ -235,9 +238,9 @@ export const updatePlacesDataC = async (req, res, next) => {
     const exists = await getCityByIdM(id);
 
     if (exists.length === 0) {
-      if (req.files.length > 0) {
-        for (let i = 0; i < req.files.length; i++) {
-          fs.unlink(req.files[i].path, (err) => {
+      if (newPlace.filename.length > 0) {
+        for (let i = 0; i < newPlace.filename.length; i++) {
+          fs.unlink(newPlace.filename[i], (err) => {
             if (err) console.error(err);
           });
         }
@@ -252,9 +255,9 @@ export const updatePlacesDataC = async (req, res, next) => {
     const place = await findPlaceByIdM(placeId);
 
     if (!place) {
-      if (req.files.length > 0) {
-        for (let i = 0; i < req.files.length; i++) {
-          fs.unlink(req.files[i].path, (err) => {
+      if (newPlace.filename.length > 0) {
+        for (let i = 0; i < newPlace.filename.length; i++) {
+          fs.unlink(newPlace.filename[i], (err) => {
             if (err) console.error(err);
           });
         }
@@ -267,33 +270,28 @@ export const updatePlacesDataC = async (req, res, next) => {
     }
 
     // image conditional deletion
-    const existingImages = await getImagesFromPlaces(place);
-    const imageFetchedHash = await findImageHashM(newPlace, placeId);
+    const existingImages = await getImagesFromPlaces(place).map(
+      (image) => image,
+    );
+    const exisitingHashes = existingImages.map((image) => image.file_hash);
 
     //  puts exisiting places image hashes into the array
-    const existingHashes = existingImages.map((image) => image);
-
-    //  flattens and puts image file hashes which match updating images with current ones
-    const keepHashes = imageFetchedHash.flat().map((image) => image);
+    // console.log(existingImages);
 
     // Images to delete
     let imagesToDelete = [];
 
     if (existingImages.length > 0) {
-      if (req.files.length === 0) {
-        imagesToDelete = existingImages;
-      } else if (req.files.length > 0) {
+      if (newPlace.filename.length > 0) {
+        console.log(1);
+
         imagesToDelete = existingImages.filter(
-          (image) => !keepHashes.includes(image.file_hash),
+          (image) => !exisitingHashes.includes(image.file_hash),
         );
-      // } else {
-      //   imagesToDelete = existingImages.filter((image) =>
-      //     keepHashes.includes(image.file_hash),
-      //   );
       }
     }
-  
-
+    console.log(imagesToDelete);
+    
     //----------------------------------------------------------
 
     const imgPaths = new Array();
@@ -305,10 +303,9 @@ export const updatePlacesDataC = async (req, res, next) => {
         imgPaths.push(image.image_url);
       }
     }
-    // console.log(imgPaths);
 
     imgPaths.map((path) => {
-      fs.unlink(path, (err) => { 
+      fs.unlink(path, (err) => {
         if (err) console.error(err);
       });
     });
@@ -320,9 +317,9 @@ export const updatePlacesDataC = async (req, res, next) => {
       fileHash: new Array(),
     };
 
-    for (let i = 0; i < req.filename.length; i++) { 
-        addNewPlace.filename.push(req.filename[i]);
-        addNewPlace.fileHash.push(req.hashedImage[i]);
+    for (let i = 0; i < req.filename.length; i++) {
+      addNewPlace.filename.push(req.filename[i]);
+      addNewPlace.fileHash.push(req.hashedImage[i]);
     }
 
     let newImage;

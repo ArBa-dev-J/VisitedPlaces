@@ -1,9 +1,11 @@
 const existingEncodedImgNames = (req, res, next) => {
   try {
-    const existingEncodedImgNames = req?.body?.image;
-    
+    const existingEncodedImgNames = new Array();
+
+    existingEncodedImgNames.push(req?.body?.image);
+
     req.existingEncodedImagenames = existingEncodedImgNames;
-    
+
     next();
   } catch (error) {
     res.status(500).json({

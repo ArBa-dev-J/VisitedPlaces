@@ -13,12 +13,22 @@ const imageHashing = async (req, res, next) => {
 
     // existing encoded images
 
-    const existingEncodedImgNames = (req?.existingEncodedImagenames || []).flat(
-      Infinity,
-    );
+    let existingEncodedImgNames = req?.existingEncodedImagenames;
+
+    const hasNestedArrays = (existingEncodedImagenames) => {
+      return existingEncodedImagenames.some(
+        (item) =>
+          Array.isArray(item) || (Array.isArray(item) && hasNestedArrays(item)),
+      );
+    };
+
+    if (existingEncodedImgNames !== undefined) {
+      if (hasNestedArrays(existingEncodedImgNames)) {
+        existingEncodedImgNames = existingEncodedImgNames.flat(Infinity);
+      }
+    } else existingEncodedImgNames = [];
 
     const existingEncodedImgNamesLength = existingEncodedImgNames?.length;
-    // console.log(existingEncodedImgNames);
 
     // combining logic
 
@@ -43,7 +53,7 @@ const imageHashing = async (req, res, next) => {
       } else return 0;
     };
 
-    console.log(existingEncodedImgNames);
+    // console.log(existingEncodedImgNames);
 
     if (combinedOrNot().length > 0) {
       // read each file obj seperatly
