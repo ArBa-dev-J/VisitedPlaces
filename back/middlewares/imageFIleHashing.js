@@ -60,7 +60,7 @@ const imageHashing = async (req, res, next) => {
       } else return 0;
     };
 
-    console.log(combinedOrNot());
+   
 
     if (combinedOrNot().length > 0) {
       // read each file obj seperatly

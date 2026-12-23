@@ -36,7 +36,7 @@ CREATE TABLE
     IF NOT EXISTS public.images (
         image_id SERIAL PRIMARY KEY,
         place_id INTEGER,
-        image_url TEXT,
+        image_url TEXT UNIQUE,
         file_hash TEXT,
         CONSTRAINT fk_place FOREIGN KEY (place_id) REFERENCES public.places (id) ON DELETE CASCADE
     );

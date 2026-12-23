@@ -11,6 +11,8 @@ export const addNewImageM = async (addNewPlace, newPlace) => {
         sql`
         INSERT INTO IMAGES (place_id, image_url, file_hash)
         VALUES (${id.id || id}, ${file}, ${fileHash[index]})
+        ON CONFLICT(image_url)
+        DO NOTHING
         RETURNING *
       `,
     ),
