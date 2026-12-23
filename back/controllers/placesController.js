@@ -282,16 +282,16 @@ export const updatePlacesDataC = async (req, res, next) => {
     let imagesToDelete = [];
 
     if (existingImages.length > 0) {
-      if (newPlace.filename.length > 0) {
-        console.log(1);
-
+      if (newPlace.filename.length === 0) {
+        imagesToDelete = existingImages;
+      } else if (newPlace.filename.length > 0) {
         imagesToDelete = existingImages.filter(
           (image) => !exisitingHashes.includes(image.file_hash),
         );
       }
     }
     console.log(imagesToDelete);
-    
+
     //----------------------------------------------------------
 
     const imgPaths = new Array();

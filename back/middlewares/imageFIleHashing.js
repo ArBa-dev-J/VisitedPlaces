@@ -22,7 +22,7 @@ const imageHashing = async (req, res, next) => {
       );
     };
 
-    if (existingEncodedImgNames !== undefined) {
+    if (typeof existingEncodedImgNames[0] !== "undefined") {
       if (hasNestedArrays(existingEncodedImgNames)) {
         existingEncodedImgNames = existingEncodedImgNames.flat(Infinity);
       }
@@ -54,6 +54,7 @@ const imageHashing = async (req, res, next) => {
     };
 
     // console.log(existingEncodedImgNames);
+
 
     if (combinedOrNot().length > 0) {
       // read each file obj seperatly
