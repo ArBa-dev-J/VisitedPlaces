@@ -15,14 +15,21 @@ const imageHashing = async (req, res, next) => {
 
     let existingEncodedImgNames = req?.existingEncodedImagenames;
 
+
+    const isExistingEncodedImageNamesUndefined = () => {
+      return existingEncodedImgNames?.every(
+        (item) => item === undefined || item === "undefined",
+      );
+    };
+
     const hasNestedArrays = (existingEncodedImagenames) => {
-      return existingEncodedImagenames.some(
+      return existingEncodedImagenames?.some(
         (item) =>
           Array.isArray(item) || (Array.isArray(item) && hasNestedArrays(item)),
       );
     };
 
-    if (typeof existingEncodedImgNames[0] !== "undefined") {
+    if (!isExistingEncodedImageNamesUndefined()) {
       if (hasNestedArrays(existingEncodedImgNames)) {
         existingEncodedImgNames = existingEncodedImgNames.flat(Infinity);
       }
@@ -43,9 +50,9 @@ const imageHashing = async (req, res, next) => {
       } else if (existingEncodedImgNamesLength > 0) {
         return {
           length: existingEncodedImgNamesLength,
-          filePath: existingEncodedImgNames,
+          filePath: existingEncodedImgNames, 
         };
-      } else if (objLength > 0) {
+      } else if (objLength > 0) { 
         return {
           length: objLength,
           filePath: req.files.map((file) => file.path),
@@ -53,8 +60,7 @@ const imageHashing = async (req, res, next) => {
       } else return 0;
     };
 
-    // console.log(existingEncodedImgNames);
-
+    console.log(combinedOrNot());
 
     if (combinedOrNot().length > 0) {
       // read each file obj seperatly
